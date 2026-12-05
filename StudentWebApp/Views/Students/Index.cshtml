@@ -1,0 +1,124 @@
+@model StudentWebApp.ViewModels.StudentIndexViewModel
+
+@{
+    ViewData["Title"] = "Студенттер";
+}
+
+<h1>Студенттер</h1>
+
+<form asp-action="Index" method="get" class="mb-3">
+    <label for="searchString">Іздеу</label>
+    <input id="searchString"
+           type="text"
+           name="searchString"
+           value="@Model.SearchString"
+           class="form-control"
+           placeholder="Аты, тегі немесе мамандығы" />
+
+    <button type="submit" class="btn btn-primary mt-2">Іздеу</button>
+    <a asp-action="Index" class="btn btn-secondary mt-2">Тазарту</a>
+</form>
+
+<p>
+    <a asp-action="Create" class="btn btn-success">Студент қосу</a>
+</p>
+
+@if (Model.Students.Count == 0)
+{
+    <p>Іздеу бойынша студент табылмады.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Аты</th>
+                <th>Тегі</th>
+                <th>Мамандығы</th>
+                <th>Сурет</th>
+                <th>Әрекеттер</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var student in Model.Students)
+            {
+                <tr>
+                    <td>@student.FirstName</td>
+                    <td>@student.LastName</td>
+                    <td>@student.Specialty</td>
+
+                    @if (!string.IsNullOrWhiteSpace(student.ProfileImagePath))
+                    {
+                        <td>
+                            <img src="@student.ProfileImagePath"
+                                 alt="Студенттің профиль суреті"
+                                 style="width: 60px; height: 60px; object-fit: cover;" />
+                        </td>
+                    }
+                    else
+                    {
+                        <td>Сурет жоқ</td>
+                    }
+
+                    <td>
+                        <a asp-action="Edit"
+                           asp-route-id="@student.Id">Өзгерту</a> |
+
+                        <a asp-action="Details"
+                           asp-route-id="@student.Id">Толығырақ</a>
+
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <span> | </span>
+                            <a asp-action="Delete"
+                               asp-route-id="@student.Id">Өшіру</a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    @if (Model.TotalPages > 1)
+    {
+        <nav aria-label="Студенттер тізімінің беттері">
+            <ul class="pagination">
+                @if (Model.PageNumber > 1)
+                {
+                    <li class="page-item">
+                        <a class="page-link"
+                           asp-action="Index"
+                           asp-route-pageNumber="@(Model.PageNumber - 1)"
+                           asp-route-searchString="@Model.SearchString">
+                            Алдыңғы
+                        </a>
+                    </li>
+                }
+
+                @for (int page = 1; page <= Model.TotalPages; page++)
+                {
+                    <li class="page-item @(page == Model.PageNumber ? "active" : "")">
+                        <a class="page-link"
+                           asp-action="Index"
+                           asp-route-pageNumber="@(page)"
+                           asp-route-searchString="@Model.SearchString">
+                            @(page)
+                        </a>
+                    </li>
+                }
+
+                @if (Model.PageNumber < Model.TotalPages)
+                {
+                    <li class="page-item">
+                        <a class="page-link"
+                           asp-action="Index"
+                           asp-route-pageNumber="@(Model.PageNumber + 1)"
+                           asp-route-searchString="@Model.SearchString">
+                            Келесі
+                        </a>
+                    </li>
+                }
+            </ul>
+        </nav>
+    }
+}

@@ -1,0 +1,39 @@
+@model StudentWebApp.Models.Student
+
+@{
+    ViewData["Title"] = "Студент мәліметі";
+}
+
+<h1>Студент мәліметі</h1>
+
+<hr />
+
+<dl class="row">
+    <dt class="col-sm-2">Аты</dt>
+    <dd class="col-sm-10">@Model.FirstName</dd>
+
+    <dt class="col-sm-2">Тегі</dt>
+    <dd class="col-sm-10">@Model.LastName</dd>
+
+    <dt class="col-sm-2">Мамандығы</dt>
+    <dd class="col-sm-10">@Model.Specialty</dd>
+
+    <dt class="col-sm-2">Профиль суреті</dt>
+    <dd class="col-sm-10">
+        @if (!string.IsNullOrWhiteSpace(Model.ProfileImagePath))
+        {
+            <img src="@Model.ProfileImagePath"
+                 alt="Студенттің профиль суреті"
+                 style="max-width: 250px; max-height: 250px; object-fit: cover;" />
+        }
+        else
+        {
+            <span>Сурет жоқ</span>
+        }
+    </dd>
+</dl>
+
+<div>
+    <a asp-action="Edit" asp-route-id="@Model.Id">Өзгерту</a> |
+    <a asp-action="Index">Тізімге қайту</a>
+</div>
